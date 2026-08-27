@@ -1,20 +1,25 @@
 # volsmoke
 
-3D グリッド上で流体方程式 (Navier-Stokes) を GPU で解き、密度・温度場を
-ボリュームレイマーチで立体描画するリアルタイムの煙＆炎デモ。炎・煙を
-ウィンドウ内のスライダーでその場で作り変えられる。自作エンジン
-[MitiruEngine](https://github.com/mogmog-0110/MitiruEngine) の DX12 コンピュート基盤の上に実装。
+3D グリッド上の流体方程式（Navier–Stokes 方程式）を GPU で解き、密度場と温度場をボリュームレイマーチで立体描画する、リアルタイムの煙・炎デモです。
+
+ウィンドウ内のスライダーで炎や煙を調整できます。自作エンジン [MitiruEngine](https://github.com/mogmog-0110/MitiruEngine) の DirectX 12 コンピュート基盤上に実装しています。
 
 ![montage](media/montage.gif)
 ![presets](media/presets.png)
 
-## 仕組み (1 フレーム / 128³ グリッド)
+## レンダリングの流れ
 
-注入 → 移流 → 浮力 → 渦confinement → 圧力射影 (Jacobi 40 反復) → ボリュームレイマーチ。
-炎は温度を黒体放射色に写像して発光、煙は光方向への 2 段目マーチで自己影を付ける。
-全フィールドは `RWTexture3D` で読み書きする全コンピュート実装。
+128³ グリッドを使用し、1 フレームごとに次の処理を実行します。
 
-## ビルド (Windows / VS2022 / C++20)
+注入 → 移流 → 浮力 → 渦 confinement → 圧力射影（Jacobi 法、40 反復）→ ボリュームレイマーチ
+
+炎は温度を黒体放射色へ写像して発光させます。煙には、光源方向への追加のレイマーチによって自己影を付けます。
+
+すべてのフィールドを `RWTexture3D` で読み書きする、全コンピュート実装です。
+
+## ビルド
+
+Windows、Visual Studio 2022、C++20 を使用します。
 
 ```bash
 cmake -B build -G Ninja -DMITIRU_ROOT=E:/user/MitiruEngine
@@ -24,17 +29,21 @@ cmake --build build
 ## 実行
 
 ```bash
-volsmoke --interactive                       # ライブ調整 (窓内でレイアウト/プリセット/スライダー)
-volsmoke --interactive --compare fire,blue,smoke   # 複数を横並びで同時比較
-volsmoke --compare fire,blue,smoke --out a.png     # ヘッドレスで画像 1 枚
+volsmoke --interactive                            # ウィンドウ内でレイアウト、プリセット、スライダーを調整
+volsmoke --interactive --compare fire,blue,smoke # 複数のプリセットを横並びで同時比較
+volsmoke --compare fire,blue,smoke --out a.png   # ヘッドレスで画像を 1 枚出力
 ```
 
-プリセット: `fire` / `blue` / `torch` / `smoke` / `ink`。窓内の Layout ボタンで 1〜4 面、各タイルのプリセットを切替。
+利用できるプリセットは `fire`、`blue`、`torch`、`smoke`、`ink` です。
 
-## 下敷きにした手法
+ウィンドウ内の Layout ボタンで表示を 1〜4 面に変更し、各タイルのプリセットを切り替えられます。
 
-Stam, Stable Fluids (1999) / Fedkiw, Stam & Jensen, Visual Simulation of Smoke (2001) /
-Nguyen, Fedkiw & Jensen, Animation of Fire (2002) / Crane, Llamas & Tariq, GPU Gems 3 (2007)。
+## 参考文献
+
+- Stam, *Stable Fluids* (1999)
+- Fedkiw, Stam & Jensen, *Visual Simulation of Smoke* (2001)
+- Nguyen, Fedkiw & Jensen, *Animation of Fire* (2002)
+- Crane, Llamas & Tariq, *GPU Gems 3* (2007)
 
 ---
 
